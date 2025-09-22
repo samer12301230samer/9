@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الدودة الجائعة - بلا نهاية</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <canvas id="minimap"></canvas>
+        
+        <div id="gameUI">
+            <div id="score">العملات: K0</div>
+            <div id="length">الطول: 5</div>
+        </div>
+        
+        <div id="powerUps">
+            <div class="powerUpIndicator" id="magnetIndicator" style="display: none;">
+                المغناطيس: <span id="magnetTimer">172800</span>ثانية
+                <div class="powerUpIcon" style="background-color: #2196F3;"></div>
+            </div>
+            <div class="powerUpIndicator" id="speedIndicator" style="display: none;">
+                السرعة: <span id="speedTimer">3196800</span>ثانية
+                <div class="powerUpIcon" style="background-color: #FF9800;"></div>
+            </div>
+            <div class="powerUpIndicator" id="multiplierIndicator" style="display: none;">
+                المضاعف: <span id="multiplierTimer">∞</span>
+                <div class="powerUpIcon" style="background-color: #9C27B0;"></div>
+            </div>
+            <div class="noorPowerUpIndicator" id="noorIndicator" style="display: none;">
+                نور: <span id="noorTimer">18000</span>ثانية
+                <div class="powerUpIcon" style="background-color: #FFEB3B;"></div>
+            </div>
+            <div class="powerUpIndicator" id="botIndicator" style="display: none;">
+                البوت: <span id="botTimer">300</span>ثانية
+                <div class="powerUpIcon" style="background-color: #9C27B0;"></div>
+            </div>
+        </div>
+        
+        <button id="pauseButton">إيقاف مؤقت</button>
+        <button id="shopButton">متجر</button>
+        <button id="samNoorButton">SAM NOOR</button>
+        <button id="eventButton">بدء فعالية</button>
+        <button id="myTimeButton">وقتي</button>
+        <button id="exitButton">خروج</button>
+        <button id="botButton">BOT</button>
+        
+        <div id="instructions">
+            استخدم مفاتيح الأسهم أو WASD أو الماوس للتحكم في الدودة
+        </div>
+        
+        <div id="customCursor"></div>
+        
+        <!-- إطار أسماء اللاعبين -->
+        <div id="playersFrame">
+            <h3>ترتيب اللاعبين</h3>
+            <div id="playersList"></div>
+        </div>
+        
+        <!-- إطار تقدم المهمة -->
+        <div id="eventProgressFrame">
+            <h3>تقدم المهمة</h3>
+            <div class="eventProgressInfo" id="eventProgressTitle">مهمة جمع الفواكه</div>
+            <div class="eventProgressBarFrame">
+                <div class="eventProgressBarFrameBar" id="eventProgressBarFrameBar"></div>
+            </div>
+            <div class="eventProgressText" id="eventProgressText">0 / 1,000,000</div>
+            <div class="eventProgressReward" id="eventProgressReward">المكافأة: M999</div>
+        </div>
+        
+        <!-- إطار وقت اللعب -->
+        <div id="playTimeFrame">
+            <h3>وقت اللعب</h3>
+            <div class="playTimeInfo">اللاعب: <span id="playTimePlayerName" class="playTimeValue">-</span></div>
+            <div class="playTimeInfo">إجمالي الوقت: <span id="totalPlayTime" class="playTimeValue">0 ثانية</span></div>
+            <div class="playTimeInfo">الجلسة الحالية: <span id="currentSessionTime" class="playTimeValue">0 ثانية</span></div>
+            <div class="playTimeInfo">تاريخ التسجيل: <span id="registrationDate" class="playTimeValue">-</span></div>
+        </div>
+        
+        <!-- إطار حالة البوت -->
+        <div id="botStatusFrame">
+            <h3>حالة البوت</h3>
+            <div class="botStatusInfo">البوت نشط: <span id="botActiveStatus" class="playTimeValue">لا</span></div>
+            <div class="botStatusProgressBar">
+                <div class="botStatusProgressBarBar" id="botStatusProgressBarBar"></div>
+            </div>
+            <div class="botStatusText" id="botStatusText">0 / 300 ثانية</div>
+        </div>
+        
+        <!-- أزرار التحكم للموبايل -->
+        <div id="mobileControls">
+            <div id="controlPad">
+                <div class="controlButton" data-direction="up">↑</div>
+                <div class="controlButton" data-direction="left">←</div>
+                <div class="controlButton" data-direction="right">→</div>
+                <div class="controlButton" data-direction="down">↓</div>
+            </div>
+        </div>
+        
+        <div id="startScreen">
+            <h1>لعبة الدودة الجائعة - بلا نهاية</h1>
+            <p>تحكم بالدودة لتأكل الفواكه وتكبر. اجمع المشروبات للحصول على قوى خاصة!</p>
+            
+            <div id="controls">
+                <h3>طريقة اللعب:</h3>
+                <p>• المشروبات الذهبية الأسطورية: تمنحك مضاعفات هائلة (X999 إلى X100000)</p>
+                <p>• مشروب النور: يمنحك 5,000,000,000 نقطة كل 5 ثوانٍ لمدة 5 ساعات</p>
+                <p>• كلما زاد طول الدودة، زاد عرضها حتى 3 أضعاف</p>
+                <p>• لا يمكنك عبور الحدود الشفافة في نهاية الخريطة</p>
+                <p>• قم بزيارة المتجر لشراء دودة علم فلسطين وتطوير قدراتك!</p>
+                <p>• اشتري دودة التنين الناري لسرعة وقوة استثنائية!</p>
+                <p>• استخدم زر SAM NOOR للوصول إلى ميزات خاصة!</p>
+                <p>• استخدم زر "بدء فعالية" للمشاركة في المهام والحصول على مكافآت ضخمة!</p>
+                <p>• استخدم زر "وقتي" لعرض إحصائيات وقت اللعب الخاص بك!</p>
+                <p>• استخدم زر "BOT" لتفعيل البوت الذكي لجمع الفواكه والمشروبات!</p>
+                <p>• الهدف النهائي: الوصول إلى 9999999999999999999999 نقطة!</p>
+                <p>• تنافس مع أصدقائك للوصول إلى المركز الأول!</p>
+            </div>
+            
+            <button id="startButton">ابدأ اللعبة</button>
+        </div>
+        
+        <div id="pauseScreen">
+            <h1>لعبة موقفة مؤقتاً</h1>
+            <div id="stats">
+                <p>العملات: <span id="pauseScore">K0</span></p>
+                <p>الطول: <span id="pauseLength">5</span></p>
+            </div>
+            <button id="resumeButton">استئناف اللعبة</button>
+        </div>
+        
+        <div id="shopScreen">
+            <div id="shopBox">
+                <div id="closeShopButton">×</div>
+                <h1>متجر الدودة</h1>
+                <div id="playerScore">أموالك: <span id="currentScore">K0</span></div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview">
+                            <div class="palestineFlag"></div>
+                        </div>
+                        <div>
+                            <div class="shopItemName">دودة علم فلسطين</div>
+                            <div class="shopItemPrice">K50</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="buyPalestineWorm">شراء</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview">
+                            <div class="dragonPreview"></div>
+                        </div>
+                        <div>
+                            <div class="shopItemName">دودة التنين الناري</div>
+                            <div class="shopItemPrice">K100</div>
+                            <div class="upgradeDescription">أسرع 3 مرات، مضاعفة الفواكه في كل مكان، ميزات مشروبات +3x</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="buyDragonWorm">شراء</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview">
+                            <div class="goldenPreview"></div>
+                        </div>
+                        <div>
+                            <div class="shopItemName">دودة ذهبية</div>
+                            <div class="shopItemPrice">B100</div>
+                            <div class="upgradeDescription">أسرع مرتين من الشكل العادي</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="buyGoldenWorm">شراء</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview">
+                            <div class="blueDragonPreview"></div>
+                        </div>
+                        <div>
+                            <div class="shopItemName">دودة التنين الأزرق الأسطوري</div>
+                            <div class="shopItemPrice">B250</div>
+                            <div class="upgradeDescription">سرعة طبيعية، يخرج لهب نيران مشتعلة، وميض لامع على رأسه</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="buyBlueDragonWorm">شراء</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview">
+                            <div class="noorWormPreview"></div>
+                        </div>
+                        <div>
+                            <div class="shopItemName">دودة NOOR</div>
+                            <div class="shopItemPrice">B300</div>
+                            <div class="upgradeDescription">دودة خضراء وسوداء لامعة، مضاعفة 5 مرات لكل المكاسب</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="buyNoorWorm">شراء</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview">
+                            <div class="speedReducerPreview"></div>
+                        </div>
+                        <div>
+                            <div class="shopItemName">مقلل سرعة الدودة</div>
+                            <div class="shopItemPrice">B10</div>
+                            <div class="upgradeDescription">يقلل سرعة أي دودة تضغط عليها بمقدار ضعف واحد</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="buySpeedReducer">شراء</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview">
+                            <div class="botPreview"></div>
+                        </div>
+                        <div>
+                            <div class="shopItemName">بوت الذكي</div>
+                            <div class="shopItemPrice">B25</div>
+                            <div class="upgradeDescription">يجمع الفواكه والمشروبات بدقة لمدة 5 دقائق</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="buyBot">شراء</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview" style="background-color: #2196F3;">
+                            <span style="color: white; font-weight: bold;">M</span>
+                        </div>
+                        <div>
+                            <div class="shopItemName">تطوير المغناطيس</div>
+                            <div class="shopItemPrice" id="magnetUpgradePrice">B100</div>
+                            <div class="upgradeLevel">
+                                <span class="maxLevelText" id="magnetMaxLevel" style="display: none;">MAX-LEVEL</span>
+                                <div class="levelIndicator" id="magnetLevel1"></div>
+                                <div class="levelIndicator" id="magnetLevel2"></div>
+                                <div class="levelIndicator" id="magnetLevel3"></div>
+                            </div>
+                            <div class="upgradeDescription">يزيد مدى جذب المغناطيس للفواكه والمشروبات</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="upgradeMagnet">تطوير</button>
+                </div>
+                
+                <div class="shopItem">
+                    <div class="shopItemInfo">
+                        <div class="shopItemPreview" style="background-color: #FF9800;">
+                            <span style="color: white; font-weight: bold;">S</span>
+                        </div>
+                        <div>
+                            <div class="shopItemName">تطوير السرعة</div>
+                            <div class="shopItemPrice" id="speedUpgradePrice">B100</div>
+                            <div class="upgradeLevel">
+                                <span class="maxLevelText" id="speedMaxLevel" style="display: none;">MAX-LEVEL</span>
+                                <div class="levelIndicator" id="speedLevel1"></div>
+                                <div class="levelIndicator" id="speedLevel2"></div>
+                                <div class="levelIndicator" id="speedLevel3"></div>
+                            </div>
+                            <div class="upgradeDescription">يزيد سرعة الدودة عند تفعيل مشروب السرعة</div>
+                        </div>
+                    </div>
+                    <button class="buyButton" id="upgradeSpeed">تطوير</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- شاشة SAM NOOR -->
+        <div id="samNoorScreen">
+            <div id="samNoorBox">
+                <div id="closeSamNoorButton">×</div>
+                <h1>SAM NOOR</h1>
+                
+                <div class="samNoorFeature">
+                    <h3>زيادة طول الدودة</h3>
+                    <p>قم بزيادة طول الدودة إلى الحد الأقصى</p>
+                    <div class="featureControl">
+                        <span>الطول الحالي: <span id="currentLengthValue">5</span></span>
+                        <div class="featureValue" id="targetLengthValue">5</div>
+                    </div>
+                    <input type="range" min="5" max="9999" value="5" class="featureSlider" id="lengthSlider">
+                </div>
+                
+                <div class="samNoorFeature">
+                    <h3>إضافة أموال</h3>
+                    <p>قم بإضافة أموال إلى رصيدك</p>
+                    <div class="featureControl">
+                        <span>الأموال الحالية: <span id="currentScoreValue">K0</span></span>
+                        <div class="featureValue" id="targetScoreValue">K0</div>
+                    </div>
+                    <input type="range" min="0" max="99900000000" value="0" step="1000000" class="featureSlider" id="scoreSlider">
+                </div>
+                
+                <button class="continueButton" id="applySamNoorFeatures">متابعة</button>
+            </div>
+        </div>
+        
+        <!-- شاشة الفعاليات -->
+        <div id="eventScreen">
+            <div id="eventBox">
+                <div id="closeEventButton">×</div>
+                <h1>الفعاليات والمهام</h1>
+                
+                <div class="eventInfo">
+                    <h3 id="eventTitle">مهمة جمع الفواكه</h3>
+                    <p id="eventDescription">اجمع 1,000,000 فاكهة للحصول على مكافأة ضخمة!</p>
+                    
+                    <div class="eventProgress">
+                        <div class="eventProgressBar" id="eventProgressBar"></div>
+                    </div>
+                    
+                    <p>التقدم: <span id="eventProgress">0</span> / <span id="eventTarget">1,000,000</span></p>
+                    
+                    <div class="eventReward">
+                        المكافأة: <span id="eventReward">M999</span>
+                    </div>
+                </div>
+                
+                <button class="startEventButton" id="startEventButton">بدء المهمة</button>
+            </div>
+        </div>
+        
+        <!-- شاشة وقتي -->
+        <div id="myTimeScreen">
+            <div id="myTimeBox">
+                <div id="closeMyTimeButton">×</div>
+                <h1>وقتي</h1>
+                
+                <div class="timeInfo">
+                    <h3>إحصائيات وقت اللعب</h3>
+                    <p>هنا يمكنك عرض إحصائيات وقت اللعب الخاص بك</p>
+                    
+                    <div class="timeValue">اللاعب: <span id="myTimePlayerName">-</span></div>
+                    <div class="timeValue">إجمالي الوقت: <span id="myTotalPlayTime">0 ثانية</span></div>
+                    <div class="timeValue">الجلسة الحالية: <span id="myCurrentSessionTime">0 ثانية</span></div>
+                    <div class="timeValue">تاريخ التسجيل: <span id="myRegistrationDate">-</span></div>
+                    <div class="timeValue">آخر دخول: <span id="myLastLogin">-</span></div>
+                </div>
+                
+                <button class="closeTimeButton" id="closeMyTimeButton2">إغلاق</button>
+            </div>
+        </div>
+        
+        <!-- شاشة البوت -->
+        <div id="botScreen">
+            <div id="botBox">
+                <div id="closeBotButton">×</div>
+                <h1>البوت الذكي</h1>
+                
+                <div class="botInfo">
+                    <h3>تفعيل البوت الذكي</h3>
+                    <p>يقوم البوت بجمع الفواكه والمشروبات بدقة وكفاءة عالية</p>
+                    <p>يعمل البوت لمدة 5 دقائق (300 ثانية) من وقت التفعيل</p>
+                    <p>يحاكي البوت سلوك اللاعب البشري بدقة متناهية</p>
+                </div>
+                
+                <div class="botPrice">السعر: B25</div>
+                <div class="botTimer">مدة التفعيل: 300 ثانية (5 دقائق)</div>
+                
+                <button class="activateBotButton" id="activateBotButton">تفعيل البوت</button>
+            </div>
+        </div>
+        
+        <!-- شاشة تسجيل الدخول -->
+        <div id="loginScreen">
+            <div id="loginBox">
+                <h1>تسجيل الدخول</h1>
+                <input type="text" id="usernameInput" placeholder="أدخل اسم المستخدم" autocomplete="off">
+                <div id="loginError"></div>
+                <button id="loginButton">دخول</button>
+            </div>
+        </div>
+        
+        <!-- شاشة النهاية -->
+        <div id="endScreen">
+            <div id="endBox">
+                <h1>تهانينا!</h1>
+                <p>لقد وصلت إلى T999999999999999999999999999999999999999 نقطة!</p>
+                <p>لقد أنهيت اللعبة بنجاح!</p>
+                <button id="restartButton">العب مرة أخرى</button>
+            </div>
+        </div>
+        
+        <!-- رسالة تأكيد الخروج -->
+        <div id="exitConfirmation" class="exitConfirmation" style="display: none;">
+            <div class="exitConfirmationBox">
+                <h1>تأكيد الخروج</h1>
+                <p>هل أنت متأكد من أنك تريد الخروج من اللعبة؟</p>
+                <p>سيتم حفظ تقدمك تلقائياً.</p>
+                <div class="exitConfirmationButtons">
+                    <button class="confirmExitButton" id="confirmExitButton">تأكيد الخروج</button>
+                    <button class="cancelExitButton" id="cancelExitButton">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
